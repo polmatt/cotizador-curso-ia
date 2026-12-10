@@ -1,0 +1,22 @@
+# Claude Code: configuración y memoria personales (no se comparten)
+.claude/settings.local.json
+.claude/agent-memory-local/
+CLAUDE.local.md
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Backend
+backend/target/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.idea/
