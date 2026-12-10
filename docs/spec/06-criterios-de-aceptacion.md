@@ -36,7 +36,7 @@
 | CA-AUTH-01 | 5.1 | API | `POST /api/auth/login` con `ana.torres@aseguradora.test` / `Demo2026!`. Repetir con el email en mayúsculas `ANA.TORRES@ASEGURADORA.TEST`. | 200 en los dos casos. `producer.id = 1`, `producer.fullName = "Ana Torres"`, `expiresAt = 2026-11-20T18:00:00-03:00`, `token` no vacío. |
 | CA-AUTH-02 | 5.1 | API | Login con `ana.torres@aseguradora.test` / `demo2026!` (contraseña en minúscula). | 401 `INVALID_CREDENTIALS`, `message = "Usuario o contraseña incorrectos"`. |
 | CA-AUTH-03 | 5.1 | API | Login con `nadie@aseguradora.test` / `Demo2026!`. | 401 `INVALID_CREDENTIALS` con el **mismo** mensaje que CA-AUTH-02. |
-| CA-AUTH-04 | 5.1 | API | (a) `GET /api/quotes` sin `Authorization`. (b) Token obtenido a las 10:00; reloj a las 17:59:59 → `GET /api/quotes`. (c) El mismo token con el reloj a las 18:00:01. | (a) 401 `UNAUTHENTICATED`. (b) 200. (c) 401 `UNAUTHENTICATED`. |
+| CA-AUTH-04 | 5.1 | API | Sobre un endpoint protegido: `GET /api/auth/me` y, desde la etapa 5, también `GET /api/quotes`. (a) Petición sin `Authorization`. (b) Token obtenido a las 10:00; reloj a las 17:59:59 → petición con ese token. (c) El mismo token con el reloj a las 18:00:01. | (a) 401 `UNAUTHENTICATED`. (b) 200. (c) 401 `UNAUTHENTICATED`. |
 
 ---
 

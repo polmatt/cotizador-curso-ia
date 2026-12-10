@@ -1,2 +1,2 @@
-- [Patrones a revisar](feedback_patrones_a_revisar.md) — riesgos repetibles: catch-all 500 para 4xx de Spring, mensajes sin args, comentarios SQL
-- [Diferidos y conocidos](project_diferidos_y_conocidos.md) — lo diferido en etapa 0 (verificar en etapas 1 y 7) y desvíos de SPEC ya conocidos
+- [Patrones a revisar](feedback_patrones_a_revisar.md) — riesgos repetibles: catch-all 500 para 4xx de Spring, helper de token en tests de API, mensajes sin args, comentarios SQL
+- [Diferidos y conocidos](project_diferidos_y_conocidos.md) — diferidos de etapas 0 y 1 (verificar en 2–7), decisiones aprobadas y desvíos de SPEC ya conocidos

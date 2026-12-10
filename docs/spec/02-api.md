@@ -111,9 +111,9 @@ Sin token. El email no distingue mayúsculas de minúsculas.
 
 ### `GET /api/auth/me`
 
-Devuelve el objeto `producer` del token. Sirve para que el frontend valide la sesión al recargar.
+Devuelve el objeto `producer` (mismo formato que en el login) del productor identificado por el token (`sub`), leído de la base. Sirve para que el frontend valide la sesión al recargar.
 
-**Errores:** `401 UNAUTHENTICATED`.
+**Errores:** `401 UNAUTHENTICATED` si no hay token, si es inválido o está vencido, o si el productor del `sub` no existe.
 
 ---
 
