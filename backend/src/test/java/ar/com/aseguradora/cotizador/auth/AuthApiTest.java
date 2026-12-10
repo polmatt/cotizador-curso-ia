@@ -1,8 +1,8 @@
 package ar.com.aseguradora.cotizador.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.blankOrNullString;
 import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -13,7 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ar.com.aseguradora.cotizador.security.JwtService;
 import ar.com.aseguradora.cotizador.support.ApiTestBase;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.proc.SecurityContext;
 import java.nio.charset.StandardCharsets;
@@ -37,15 +36,9 @@ import org.springframework.test.web.servlet.ResultActions;
 /** Etapa 1: autenticación (06 §2, 02-api §3, 03-backend §6.1). */
 class AuthApiTest extends ApiTestBase {
 
-    private static final String LOGIN = "/api/auth/login";
     private static final String ME = "/api/auth/me";
-    private static final String ANA_EMAIL = "ana.torres@aseguradora.test";
-    private static final String DEMO_PASSWORD = "Demo2026!";
     private static final String INVALID_CREDENTIALS_MESSAGE = "Usuario o contraseña incorrectos";
     private static final String UNAUTHENTICATED_MESSAGE = "Sesión inválida o vencida";
-
-    @Autowired
-    private ObjectMapper objectMapper;
 
     @Autowired
     private JwtService jwtService;
@@ -58,18 +51,12 @@ class AuthApiTest extends ApiTestBase {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.token").isString())
-                .andExpect(jsonPath("$.token", not(empty())))
+                .andExpect(jsonPath("$.token", not(blankOrNullString())))
                 .andExpect(jsonPath("$.expiresAt").value("2026-11-20T18:00:00-03:00"))
                 .andExpect(jsonPath("$.producer.id").value(1))
                 .andExpect(jsonPath("$.producer.fullName").value("Ana Torres"))
                 .andExpect(jsonPath("$.producer.email").value(ANA_EMAIL))
                 .andExpect(jsonPath("$.producer.licenseNumber").value("12345"));
-    }
-
-    @Test
-    @DisplayName("CA-AUTH-01 — El token no está vacío")
-    void caAuth01TokenNotEmpty() throws Exception {
-        assertThat(obtainToken()).isNotBlank();
     }
 
     @Test
@@ -137,7 +124,7 @@ class AuthApiTest extends ApiTestBase {
     @Test
     @DisplayName("Login sin email ni contraseña: 400 VALIDATION_ERROR con los dos campos en REQUIRED")
     void loginMissingFields() throws Exception {
-        mockMvc.perform(post(LOGIN).contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mockMvc.perform(post(LOGIN_PATH).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.message").value("Hay datos inválidos"))
@@ -196,7 +183,7 @@ class AuthApiTest extends ApiTestBase {
         String token = obtainToken();
         clock.setInstant(OffsetDateTime.parse("2026-11-21T10:00:00-03:00"));
 
-        mockMvc.perform(post(LOGIN).contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post(LOGIN_PATH).contentType(MediaType.APPLICATION_JSON)
                         .header(HttpHeaders.AUTHORIZATION, bearer(token))
                         .content(loginJson(ANA_EMAIL, DEMO_PASSWORD)))
                 .andExpect(status().isOk())
@@ -206,29 +193,18 @@ class AuthApiTest extends ApiTestBase {
     @Test
     @DisplayName("GET /api/auth/login: 405 METHOD_NOT_ALLOWED")
     void loginWithGetIsMethodNotAllowed() throws Exception {
-        mockMvc.perform(get(LOGIN))
+        mockMvc.perform(get(LOGIN_PATH))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"))
                 .andExpect(jsonPath("$.message").value("Operación no permitida"));
     }
 
     private ResultActions login(String email, String password) throws Exception {
-        return mockMvc.perform(post(LOGIN).contentType(MediaType.APPLICATION_JSON).content(loginJson(email, password)));
+        return mockMvc.perform(post(LOGIN_PATH).contentType(MediaType.APPLICATION_JSON).content(loginJson(email, password)));
     }
 
     private String loginJson(String email, String password) throws Exception {
         return objectMapper.writeValueAsString(new LoginRequest(email, password));
-    }
-
-    private String obtainToken() throws Exception {
-        String body = login(ANA_EMAIL, DEMO_PASSWORD)
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        return objectMapper.readTree(body).get("token").asText();
-    }
-
-    private static String bearer(String token) {
-        return "Bearer " + token;
     }
 
     private static void expectUnauthenticated(ResultActions result) throws Exception {

@@ -304,7 +304,10 @@ No hay aprobación de supervisor (E7).
 | `BusinessException` | Status y cuerpo según su `ErrorCode` |
 | `MethodArgumentNotValidException`, `ConstraintViolationException`, `MissingServletRequestParameterException` | `400 VALIDATION_ERROR` con `fields` |
 | `HttpMessageNotReadableException` (JSON mal formado, tipo incorrecto) | `400 VALIDATION_ERROR`; si se puede identificar el campo, `fields` con `INVALID_VALUE` |
+| `MethodArgumentTypeMismatchException` (parámetro con tipo incorrecto, por ejemplo `year=abc`) | `400 VALIDATION_ERROR` con `fields` = el parámetro con `INVALID_VALUE` |
+| `NoResourceFoundException` (ruta inexistente) | `404 NOT_FOUND` |
 | `HttpRequestMethodNotSupportedException` | `405 METHOD_NOT_ALLOWED` |
+| `HttpMediaTypeNotSupportedException` (`Content-Type` distinto de JSON) | `415 UNSUPPORTED_MEDIA_TYPE` |
 | `DataIntegrityViolationException` sobre `policies.quote_id` | `409 QUOTE_ALREADY_EMITTED` |
 | Cualquier otra | `500 INTERNAL_ERROR` + log `ERROR` con stack trace |
 

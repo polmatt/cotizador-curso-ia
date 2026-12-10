@@ -5,6 +5,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -22,6 +23,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.method.ParameterErrors;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -30,6 +32,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Traduce las excepciones al formato de error de la API (03-backend §8, 02-api §2). */
 @RestControllerAdvice
@@ -109,9 +113,25 @@ public class GlobalExceptionHandler {
         return validationError(fields);
     }
 
+    /** Parámetro con tipo incorrecto (por ejemplo, {@code year=abc}): el parámetro en {@code INVALID_VALUE}. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return validationError(List.of(ApiError.FieldError.of(ex.getName(), FieldErrorCode.INVALID_VALUE)));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException ex) {
+        return error(ErrorCode.NOT_FOUND);
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiError> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
         return error(ErrorCode.METHOD_NOT_ALLOWED);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiError> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
+        return error(ErrorCode.UNSUPPORTED_MEDIA_TYPE);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -138,7 +158,25 @@ public class GlobalExceptionHandler {
     }
 
     private static ResponseEntity<ApiError> validationError(List<ApiError.FieldError> fields) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiError.validation(fields));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiError.validation(withoutRedundantErrors(fields)));
+    }
+
+    /**
+     * Un campo vacío también falla los formatos ({@code @NotBlank} y {@code @Pattern} a la vez): si un campo es
+     * {@code REQUIRED}, ese es su único error. Además se sacan los errores repetidos.
+     */
+    private static List<ApiError.FieldError> withoutRedundantErrors(List<ApiError.FieldError> fields) {
+        Set<String> requiredFields = new HashSet<>();
+        for (ApiError.FieldError field : fields) {
+            if (FieldErrorCode.REQUIRED.name().equals(field.code())) {
+                requiredFields.add(field.field());
+            }
+        }
+        return fields.stream()
+                .filter(field -> !requiredFields.contains(field.field())
+                        || FieldErrorCode.REQUIRED.name().equals(field.code()))
+                .distinct()
+                .toList();
     }
 
     /** {@code @NotNull}, {@code @NotBlank} y {@code @NotEmpty} son {@code REQUIRED}; el resto, {@code INVALID_VALUE}. */

@@ -26,6 +26,8 @@ public enum ErrorCode {
     INSURED_AMOUNT_OUT_OF_RANGE(422, "La suma asegurada debe estar entre $ %s y $ %s"),
     QUOTE_EXPIRED(422, "La cotización está vencida. Generá una nueva"),
     INVALID_START_DATE(422, "La fecha de inicio debe estar entre hoy y los próximos 30 días"),
+    NOT_FOUND(404, "Recurso no encontrado"),
+    UNSUPPORTED_MEDIA_TYPE(415, "Formato de la petición no soportado"),
     INTERNAL_ERROR(500, "Ocurrió un error inesperado");
 
     private final int httpStatus;

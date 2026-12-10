@@ -72,6 +72,8 @@ Todas las respuestas de error tienen la misma forma:
 | `INSURED_AMOUNT_OUT_OF_RANGE` | 422 | La suma asegurada debe estar entre $ `[mínimo]` y $ `[máximo]` | S5 |
 | `QUOTE_EXPIRED` | 422 | La cotización está vencida. Generá una nueva | E3 |
 | `INVALID_START_DATE` | 422 | La fecha de inicio debe estar entre hoy y los próximos 30 días | E4 |
+| `NOT_FOUND` | 404 | Recurso no encontrado *(técnico)* | — |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | Formato de la petición no soportado *(técnico)* | — |
 | `INTERNAL_ERROR` | 500 | Ocurrió un error inesperado *(técnico)* | — |
 
 - Los mensajes marcados *(técnico)* no figuran en el manual porque la interfaz no permite llegar a esa situación. Solo aparecen si alguien llama a la API directamente.
@@ -152,7 +154,8 @@ Busca un cliente por documento (regla C1). El CUIT se acepta con o sin guiones (
 
 | Caso | Respuesta |
 | --- | --- |
-| Falta `documentType` o `documentNumber` | `400 VALIDATION_ERROR` |
+| Falta `documentType` o `documentNumber`, o viene vacío | `400 VALIDATION_ERROR`, el campo con `REQUIRED` |
+| `documentType` distinto de `DNI` o `CUIT` (distingue mayúsculas: `dni` no es válido) | `400 VALIDATION_ERROR`, `documentType` con `INVALID_VALUE` |
 | Formato inválido (C3, C4, incluye dígito verificador del CUIT) | `400 INVALID_DOCUMENT` |
 | Formato válido pero no existe | `404 CUSTOMER_NOT_FOUND` |
 

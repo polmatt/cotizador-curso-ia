@@ -2,16 +2,24 @@ package ar.com.aseguradora.cotizador.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ar.com.aseguradora.cotizador.support.ApiTestBase;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.MethodParameter;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /** Etapa 0: traducción de excepciones al formato de error (03-backend §8). */
 class GlobalExceptionHandlerTest extends ApiTestBase {
@@ -86,5 +94,45 @@ class GlobalExceptionHandlerTest extends ApiTestBase {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).isEqualTo(new ApiError("VALIDATION_ERROR", "Hay datos inválidos",
                 List.of(new ApiError.FieldError("documentNumber", "REQUIRED", "Completá este campo"))));
+    }
+
+    @Test
+    @DisplayName("Un parámetro con tipo incorrecto es 400 VALIDATION_ERROR con el parámetro en INVALID_VALUE")
+    void typeMismatchIsInvalidValue() throws NoSuchMethodException {
+        MethodParameter parameter = MethodParameter.forExecutable(
+                GlobalExceptionHandlerTest.class.getDeclaredMethod("endpointWithYear", int.class), 0);
+        MethodArgumentTypeMismatchException ex = new MethodArgumentTypeMismatchException(
+                "abc", int.class, "year", parameter, new NumberFormatException("For input string: \"abc\""));
+
+        ResponseEntity<ApiError> response = handler.handleTypeMismatch(ex);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isEqualTo(new ApiError("VALIDATION_ERROR", "Hay datos inválidos",
+                List.of(new ApiError.FieldError("year", "INVALID_VALUE", "Valor no válido"))));
+    }
+
+    @Test
+    @DisplayName("Ruta inexistente con token: 404 NOT_FOUND (no 500)")
+    void unknownRouteIsNotFound() throws Exception {
+        mockMvc.perform(get("/api/no-existe").header(HttpHeaders.AUTHORIZATION, bearer(obtainToken())))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("Recurso no encontrado"))
+                .andExpect(jsonPath("$.fields").isEmpty());
+    }
+
+    @Test
+    @DisplayName("POST /api/auth/login con Content-Type text/plain: 415 UNSUPPORTED_MEDIA_TYPE (no 500)")
+    void unsupportedMediaType() throws Exception {
+        mockMvc.perform(post(LOGIN_PATH).contentType(MediaType.TEXT_PLAIN).content("hola"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.code").value("UNSUPPORTED_MEDIA_TYPE"))
+                .andExpect(jsonPath("$.message").value("Formato de la petición no soportado"))
+                .andExpect(jsonPath("$.fields").isEmpty());
+    }
+
+    /** Solo para construir el {@link MethodParameter} del test de tipo incorrecto. */
+    @SuppressWarnings("unused")
+    private static void endpointWithYear(int year) {
     }
 }
