@@ -145,9 +145,9 @@ Cada etapa se implementa completa (código, tests y verificación) antes de pasa
 | 0 | Esqueleto: proyecto Maven, `docker-compose.yml`, migraciones V1–V4, datos de test, `ClockConfig`, manejo de errores; proyecto Angular con configuración (§2 de 04-frontend), proxy y tema | Ninguno: `mvn verify` y `ng build` pasan, y Flyway aplica las migraciones | 01, 03 §1–3 y §8, 04 §1–2, 05 |
 | 1 | Autenticación | CA-AUTH-* | 02 §3, 03 §6 |
 | 2 | Clientes | CA-CLI-01 a 09, CA-CLI-10 (a), CA-CLI-13, CA-CLI-14 | 02 §4, 03 §4.1–4.2 |
-| 3 | Catálogo, valuación y planes | CA-VEH-*, CA-SUM-*, CA-PLAN-* | 02 §5, 03 §4.3 y §5.1 |
-| 4 | Cálculo del precio | CA-CALC-*, CA-CLI-10 (b), CA-CLI-11, CA-CLI-12 | 02 §6.1–6.2, 03 §5.2–5.3 |
-| 5 | Cotizaciones (guardar, listar, ver, vencer) | CA-COT-*, CA-CLI-10 (c), CA-AUTH-04 sobre `GET /api/quotes` | 02 §6, 03 §7.1–7.3 |
+| 3 | Catálogo, valuación y planes | CA-VEH-01, 02, 04 a 07, 08 (a), 10 · CA-SUM-01 a 05, 08 (a), 09 · CA-PLAN-01 | 02 §5, 03 §4.3 y §5.1 |
+| 4 | Cálculo del precio | CA-CALC-* · CA-CLI-10 (b), 11, 12 · CA-VEH-03, 08 (b), 09, 11, 12 (a), 13, 14 · CA-SUM-06, 07, 08 (b) · CA-PLAN-02, 03 | 02 §6.1–6.2, 03 §5.2–5.3 |
+| 5 | Cotizaciones (guardar, listar, ver, vencer) | CA-COT-* · CA-CLI-10 (c) · CA-VEH-12 (b) · CA-AUTH-04 sobre `GET /api/quotes` | 02 §6, 03 §7.1–7.3 |
 | 6 | Pólizas (emitir, ver) | CA-EMI-*, CA-POL-* | 02 §7, 03 §7.4 |
 | 7 | Frontend completo | CA-UI-* | 04 completo |
 

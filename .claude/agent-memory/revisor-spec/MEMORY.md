@@ -1,2 +1,2 @@
-- [Patrones a revisar](feedback_patrones_a_revisar.md) — riesgos repetibles: 4xx de Spring en 500, token en tests, Hamcrest empty() en strings, mensajes sin args, comentarios SQL, decisiones sin SPEC
-- [Diferidos y conocidos](project_diferidos_y_conocidos.md) — diferidos de etapas 0–2 (CA-CLI-10b/11/12 → 4, CA-CLI-10c y AUTH-04 quotes → 5), aprobados y desvíos conocidos
+- [Patrones a revisar](feedback_patrones_a_revisar.md) — riesgos repetibles: 4xx de Spring en 500, token en tests, aserciones que no verifican, mensajes sin args, decisiones sin SPEC
+- [Diferidos y conocidos](project_diferidos_y_conocidos.md) — diferidos de etapas 0–3 (a etapas 4 y 5), decisiones aprobadas y desvíos conocidos de la SPEC

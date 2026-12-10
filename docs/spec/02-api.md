@@ -177,7 +177,13 @@ Todos devuelven `200` con un array, ya filtrado y ordenado. Si los filtros no ti
 | `GET /api/catalog/usage-types` | `vehicleType` | `[{ "code": "PRIVATE", "name": "Particular" }, …]` — solo los permitidos | `display_order` | V5 |
 | `GET /api/catalog/plans` | — | `[{ "code": "RC", "name": "RC — Responsabilidad civil", "description": "Daños a terceros", "monthlyRate": 0.0010 }, …]` | RC, THIRD_PARTY_FULL, ALL_RISK | P1, P2 |
 
-Los planes **no** se filtran por tipo de vehículo (regla P2).
+Los planes **no** se filtran por tipo de vehículo (regla P2 del manual): `GET /api/catalog/plans` ignora cualquier parámetro y devuelve siempre los tres planes.
+
+Parámetros de los catálogos:
+
+- `vehicleType` tiene que ser exactamente uno de los códigos de V1 (`AUTO`, `MOTO`, `CAMIONETA`, `CAMION`; distingue mayúsculas). Otro valor → `400 VALIDATION_ERROR` con el campo en `INVALID_VALUE`.
+- Un parámetro ausente o vacío → `400 VALIDATION_ERROR` con el campo en `REQUIRED`. Un número mal formado (`year=abc`, `brandId=x`) → `INVALID_VALUE` (03 §8).
+- Un `year` fuera de `2010…año actual`, o un `brandId` o `modelId` inexistente, no es un error: no hay modelos disponibles y la respuesta es `[]`. El `INVALID_VALUE` por año fuera de rango de §2.2 se aplica al `QuoteInput` (§6.1).
 
 ### `GET /api/valuations?versionId={id}&year={año}`
 
@@ -197,7 +203,7 @@ Suma asegurada sugerida y rango (reglas S1 a S4).
 }
 ```
 
-**Errores:** `422 VEHICLE_NOT_AVAILABLE` si la versión no existe o su modelo no está disponible ese año. `422 NO_VALUATION` si la versión no tiene valuación (S6).
+**Errores:** `422 VEHICLE_NOT_AVAILABLE` si la versión no existe o su modelo no está disponible ese año (incluye un `year` fuera de `2010…año actual`). `422 NO_VALUATION` si la versión no tiene valuación (S6); se verifica después de la disponibilidad. Parámetro ausente, vacío o mal formado → `400 VALIDATION_ERROR` como en los catálogos.
 
 ---
 

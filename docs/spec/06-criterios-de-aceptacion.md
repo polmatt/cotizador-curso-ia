@@ -326,6 +326,6 @@ Tests de componente con Vitest (Angular `TestBed` + `HttpTestingController` + ha
 
 **Definición de terminado** para cada etapa de desarrollo:
 
-1. Todos los criterios del área tienen al menos un test con su ID en el nombre.
+1. Todos los criterios de la etapa (README §6) tienen al menos un test con su ID en el nombre.
 2. `mvn verify` y `ng test --watch=false` pasan sin errores.
 3. Ningún test fue desactivado (`@Disabled`, `xit`) para llegar al punto 2.
