@@ -105,7 +105,7 @@ Los CUIT se guardan sin guiones. Los dos tienen dígito verificador válido.
 | AGRICULTURAL | Agrícola | 1.0500 | 6 |
 | DELIVERY | Delivery | 1.3000 | 7 |
 
-**`usage_type_vehicle_types`** (19 filas)
+**`usage_type_vehicle_types`** (17 filas)
 
 | usage_type_code | AUTO | MOTO | CAMIONETA | CAMION |
 | --- | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ Se cargan **solo** en el perfil `test` (decisión D15). No forman parte de la de
 | 902 | DNI 45123456 | Tomás Medina | 2008-11-21 | **17** (cumple 18 al día siguiente) | 3 (La Matanza) | C5: menor de edad |
 | 903 | DNI 20111222 | Raúl Benítez | 1960-01-10 | 66 | 6 (Mar del Plata) | C7: ZONA_6 · factor de edad 60–69 |
 
-Contacto: `sofia.acosta@correo.test`, `tomas.medina@correo.test`, `raul.benitez@correo.test`; teléfono `11 4555-09xx` (xx = id − 900); domicilio `Calle Falsa 1xx`; código postal de la localidad.
+Contacto: `sofia.acosta@correo.test`, `tomas.medina@correo.test`, `raul.benitez@correo.test`; teléfono `11 4555-09xx` (xx = id − 900); domicilio `Calle Falsa 1xx`; código postal `C1043` (901, CABA), `B1754` (902, La Matanza) y `B7600` (903, Mar del Plata).
 
 ### 9.2. Versión sin valuación
 

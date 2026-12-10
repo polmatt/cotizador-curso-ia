@@ -1,0 +1,6 @@
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/testdata
+app:
+  jwt:
+    secret: test-secret-solo-para-tests-0123456789abcdef

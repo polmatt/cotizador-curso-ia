@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: cotizador
+      POSTGRES_USER: cotizador
+      POSTGRES_PASSWORD: cotizador
+    ports:
+      - "5432:5432"
+    volumes:
+      - cotizador-data:/var/lib/postgresql/data
+
+volumes:
+  cotizador-data:
