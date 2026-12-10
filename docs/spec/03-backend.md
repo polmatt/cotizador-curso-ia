@@ -295,7 +295,7 @@ No hay aprobación de supervisor (E7).
 
 ## 8. Manejo de errores
 
-`ErrorCode` es un enum con el código, el status HTTP y el mensaje (02-api §2.3). `BusinessException(ErrorCode, Object... args)` es la única excepción de negocio. Los mensajes con parámetros (`[mínimo]`, `[número]`) se completan con `args`.
+`ErrorCode` es un enum con el código, el status HTTP y el mensaje (02-api §2.3). `BusinessException(ErrorCode, Object... args)` es la única excepción de negocio. Los mensajes con parámetros (`[mínimo]`, `[número]`) se completan con `args`. Para los errores de campo que se detectan en un service (validación del `QuoteInput`), `BusinessException.validation(fields)` produce un `400 VALIDATION_ERROR` con esos `fields`.
 
 `GlobalExceptionHandler` (`@RestControllerAdvice`):
 

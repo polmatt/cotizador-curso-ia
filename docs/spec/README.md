@@ -126,7 +126,7 @@ El manual no las resuelve explícitamente. Se tomaron porque son la interpretaci
 | P7 | Dígito verificador del CUIT | Algoritmo módulo 11 con pesos 5-4-3-2-7-6-5-4-3-2. Si el resultado es 11, el dígito es 0; si es 10, el CUIT es inválido. | CA-CLI-04, CA-CLI-14 |
 | P8 | Alcance del correlativo | Uno por tipo (`COT`/`POL`) y por año, **compartido entre productores**. | CA-COT-06 |
 | P9 | Búsqueda de un cliente menor de edad | La búsqueda lo devuelve (200, con su edad). El frontend muestra el mensaje y bloquea; el backend lo rechaza al cotizar y al guardar. | CA-CLI-10, CA-UI-04 |
-| P10 | Decimales de la suma asegurada | Se aceptan hasta 2 decimales. | — |
+| P10 | Decimales de la suma asegurada | Se aceptan hasta 2 decimales, sin contar los ceros a la derecha: `10800000.100` se acepta y se toma como `10800000.10`; `10800000.001` es `INVALID_VALUE`. | — |
 | P11 | Errores que la interfaz no permite provocar | Tienen código y mensaje técnico (no figuran en el manual): `VEHICLE_NOT_AVAILABLE`, `USAGE_NOT_ALLOWED`, `INVALID_VALUE`, `UNAUTHENTICATED`. | CA-VEH-08, CA-VEH-11 |
 | P12 | Cascada del bloque Vehículo | El año no depende del tipo: cambiar el tipo **no** vacía el año. La patente no depende de nada. | CA-UI-05 |
 | P13 | Duración de la sesión | El token dura 8 horas. Si vence, se vuelve al login. | CA-AUTH-04 |
@@ -146,8 +146,8 @@ Cada etapa se implementa completa (código, tests y verificación) antes de pasa
 | 1 | Autenticación | CA-AUTH-* | 02 §3, 03 §6 |
 | 2 | Clientes | CA-CLI-01 a 09, CA-CLI-10 (a), CA-CLI-13, CA-CLI-14 | 02 §4, 03 §4.1–4.2 |
 | 3 | Catálogo, valuación y planes | CA-VEH-01, 02, 04 a 07, 08 (a), 10 · CA-SUM-01 a 05, 08 (a), 09 · CA-PLAN-01 | 02 §5, 03 §4.3 y §5.1 |
-| 4 | Cálculo del precio | CA-CALC-* · CA-CLI-10 (b), 11, 12 · CA-VEH-03, 08 (b), 09, 11, 12 (a), 13, 14 · CA-SUM-06, 07, 08 (b) · CA-PLAN-02, 03 | 02 §6.1–6.2, 03 §5.2–5.3 |
-| 5 | Cotizaciones (guardar, listar, ver, vencer) | CA-COT-* · CA-CLI-10 (c) · CA-VEH-12 (b) · CA-AUTH-04 sobre `GET /api/quotes` | 02 §6, 03 §7.1–7.3 |
+| 4 | Cálculo del precio | CA-CALC-01 a 10 · CA-CLI-10 (b), 11, 12 · CA-VEH-03, 08 (b), 09, 11, 12 (a), 13, 14 · CA-SUM-06, 07, 08 (b) · CA-PLAN-02, 03 | 02 §6.1–6.2, 03 §5.2–5.3 |
+| 5 | Cotizaciones (guardar, listar, ver, vencer) | CA-COT-* · CA-CALC-11 · CA-CLI-10 (c) · CA-VEH-12 (b) · CA-AUTH-04 sobre `GET /api/quotes` | 02 §6, 03 §7.1–7.3 |
 | 6 | Pólizas (emitir, ver) | CA-EMI-*, CA-POL-* | 02 §7, 03 §7.4 |
 | 7 | Frontend completo | CA-UI-* | 04 completo |
 

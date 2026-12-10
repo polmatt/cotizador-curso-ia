@@ -47,7 +47,7 @@ Todas las respuestas de error tienen la misma forma:
 
 | Código | Mensaje | Cuándo |
 | --- | --- | --- |
-| `REQUIRED` | Completá este campo | Campo obligatorio ausente o vacío |
+| `REQUIRED` | Completá este campo | Campo obligatorio ausente, vacío o con solo espacios |
 | `INVALID_DOCUMENT` | El número de documento no es válido | DNI o CUIT con formato incorrecto (C3, C4) |
 | `INVALID_PLATE` | La patente debe tener el formato ABC123 | Patente que no cumple `^[A-Za-z]{3}[0-9]{3}$` (V6) |
 | `INVALID_VALUE` | Valor no válido | Código inexistente (plan, uso, tipo), año fuera de rango o importe con más de 2 decimales. *Mensaje técnico.* |
@@ -230,7 +230,7 @@ Los dos endpoints reciben **exactamente** el mismo cuerpo. Nunca se envían prec
 | Campo | Validación (400 `VALIDATION_ERROR`) |
 | --- | --- |
 | `documentType` | Obligatorio; `DNI` o `CUIT` |
-| `documentNumber` | Obligatorio; formato C3/C4 → `INVALID_DOCUMENT` |
+| `documentNumber` | Obligatorio; formato C3/C4 → `INVALID_DOCUMENT` como error de campo (`fields`), junto con los demás errores de campo. A diferencia de `GET /api/customers`, acá no es un error de primer nivel |
 | `vehicleType` | Obligatorio; valor de `vehicle_type` |
 | `year` | Obligatorio; entre 2010 y el año actual → si no, `INVALID_VALUE` |
 | `versionId` | Obligatorio |
@@ -239,7 +239,7 @@ Los dos endpoints reciben **exactamente** el mismo cuerpo. Nunca se envían prec
 | `planCode` | Obligatorio; código existente |
 | `insuredAmount` | Obligatorio; `> 0`; hasta 2 decimales |
 
-Si pasan las validaciones de formato, se aplican las reglas de negocio **en este orden**, y se devuelve el primer error:
+Todos los errores de campo se informan juntos en un solo `VALIDATION_ERROR` (incluidos el año fuera de rango y los códigos inexistentes). Dos excepciones: si `documentType` es inválido, `documentNumber` no se evalúa (no se sabe si es DNI o CUIT); y si el JSON no se puede leer (por ejemplo `"year": "abc"`), se informa solo el campo que lo impidió (03 §8). Si pasan las validaciones de formato, se aplican las reglas de negocio **en este orden**, y se devuelve el primer error:
 
 1. Cliente existente → `404 CUSTOMER_NOT_FOUND`
 2. Persona física de 18 años o más → `422 CUSTOMER_UNDERAGE`

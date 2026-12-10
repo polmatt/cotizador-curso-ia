@@ -55,6 +55,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiError> handleBusiness(BusinessException ex) {
         ErrorCode code = ex.getErrorCode();
+        if (code == ErrorCode.VALIDATION_ERROR) {
+            return validationError(ex.getFields());
+        }
         return ResponseEntity.status(code.status()).body(ApiError.of(code, ex.getArgs()));
     }
 

@@ -178,6 +178,20 @@ class ValuationApiTest extends ApiTestBase {
     }
 
     @Test
+    @DisplayName("versionId=x: 400 VALIDATION_ERROR con versionId en INVALID_VALUE")
+    void malformedVersionId() throws Exception {
+        valuation("x", "2018")
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("""
+                        {
+                          "code": "VALIDATION_ERROR",
+                          "message": "Hay datos inválidos",
+                          "fields": [ { "field": "versionId", "code": "INVALID_VALUE", "message": "Valor no válido" } ]
+                        }
+                        """, true));
+    }
+
+    @Test
     @DisplayName("Sin token: 401 UNAUTHENTICATED")
     void withoutToken() throws Exception {
         mockMvc.perform(get(VALUATIONS).param("versionId", "5").param("year", "2018"))

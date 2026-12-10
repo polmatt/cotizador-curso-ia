@@ -64,7 +64,7 @@ public class CatalogController {
         return catalogService.usageTypes(VehicleType.valueOf(vehicleType));
     }
 
-    /** Los planes no se filtran por tipo de vehículo (P2): los parámetros se ignoran. */
+    /** Los planes no se filtran por tipo de vehículo (regla P2 del manual): los parámetros se ignoran. */
     @GetMapping("/catalog/plans")
     public List<PlanResponse> plans() {
         return catalogService.plans();

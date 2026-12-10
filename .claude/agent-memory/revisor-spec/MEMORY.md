@@ -1,2 +1,2 @@
-- [Patrones a revisar](feedback_patrones_a_revisar.md) — riesgos repetibles: 4xx de Spring en 500, token en tests, aserciones que no verifican, mensajes sin args, decisiones sin SPEC
-- [Diferidos y conocidos](project_diferidos_y_conocidos.md) — diferidos de etapas 0–3 (a etapas 4 y 5), decisiones aprobadas y desvíos conocidos de la SPEC
+- [Patrones a revisar](feedback_patrones_a_revisar.md) — riesgos repetibles: 4xx en 500, token, aserciones/datos que no verifican, args, BigDecimal sin acotar, decisiones sin SPEC
+- [Diferidos y conocidos](project_diferidos_y_conocidos.md) — diferidos de etapas 0–4 (a etapas 5–7), decisiones aprobadas y desvíos conocidos de la SPEC
