@@ -41,7 +41,7 @@ Todas las respuestas de error tienen la misma forma:
 | --- | --- |
 | `code` | Código estable. **Los tests verifican el `code`**; el frontend decide con el `code`. |
 | `message` | Texto listo para mostrar. Cuando el manual lo define (sección 9), es **exactamente** ese texto. |
-| `fields` | Errores por campo (solo en `VALIDATION_ERROR`). Si no hay, es `[]`. Cada elemento: `{ "field": "plate", "code": "INVALID_PLATE", "message": "La patente debe tener el formato ABC123" }` |
+| `fields` | Errores por campo (solo en `VALIDATION_ERROR`). Si no hay, es `[]`. Cada elemento: `{ "field": "plate", "code": "INVALID_PLATE", "message": "La patente debe tener el formato ABC123" }`. Si un campo tiene `REQUIRED`, ese es su **único** error (un campo vacío no informa además errores de formato). No se repiten elementos iguales. |
 
 ### 2.2. Errores por campo (`fields[].code`)
 
