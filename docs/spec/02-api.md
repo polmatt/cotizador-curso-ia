@@ -329,11 +329,11 @@ Es `QuoteCalculation` más estos campos:
 }
 ```
 
-En `QuoteDetail`, todos los valores (`valuation`, `factors`, `breakdown`, importes) salen del **snapshot** guardado, no de las tarifas actuales (Q2). `customer` y `vehicle` se arman con los datos precargados, que no cambian. `policyNumber` tiene un valor solo si `status = EMITTED`.
+En `QuoteDetail`, todos los valores (`valuation`, `factors`, `breakdown`, importes) salen del **snapshot** guardado, no de las tarifas actuales (Q2). `customer` y `vehicle` se arman con los datos precargados, que no cambian; `customer.age` se calcula a la fecha de hoy, como en §4 (la edad usada en el cálculo es `factors.driverAge`, del snapshot). `policyNumber` tiene un valor solo si `status = EMITTED`.
 
 ### 6.6. `GET /api/quotes` — Mis cotizaciones
 
-Devuelve las cotizaciones del productor del token (Q5), de la más reciente a la más antigua (`createdAt` desc). No tiene paginación. Antes de responder, pasa a `EXPIRED` las vencidas (decisión D12).
+Devuelve las cotizaciones del productor del token (Q5), de la más reciente a la más antigua (`createdAt` desc; si dos tienen el mismo `createdAt`, primero la guardada última, `id` desc). No tiene paginación. Antes de responder, pasa a `EXPIRED` las vencidas (decisión D12).
 
 **200 OK**
 
@@ -359,6 +359,7 @@ Devuelve las cotizaciones del productor del token (Q5), de la más reciente a la
 
 - **200 OK:** `QuoteDetail`. Si está vencida, primero la pasa a `EXPIRED` (D12).
 - **404 QUOTE_NOT_FOUND:** si no existe **o** es de otro productor (Q5). No se distingue un caso del otro.
+- Cualquier `{number}` que no corresponda a una cotización propia, `calculate` incluido (`GET /api/quotes/calculate`), da `404 QUOTE_NOT_FOUND`.
 
 ---
 

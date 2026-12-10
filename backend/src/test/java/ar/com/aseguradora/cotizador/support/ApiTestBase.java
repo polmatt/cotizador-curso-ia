@@ -32,6 +32,7 @@ public abstract class ApiTestBase {
 
     protected static final String LOGIN_PATH = "/api/auth/login";
     protected static final String ANA_EMAIL = "ana.torres@aseguradora.test";
+    protected static final String DIEGO_EMAIL = "diego.sosa@aseguradora.test";
     protected static final String DEMO_PASSWORD = "Demo2026!";
 
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
@@ -67,8 +68,13 @@ public abstract class ApiTestBase {
 
     /** Token vigente de Ana Torres (productor 1), emitido a la hora actual del {@link MutableClock}. */
     protected String obtainToken() throws Exception {
+        return obtainToken(ANA_EMAIL);
+    }
+
+    /** Token vigente del productor de demo con ese email (05 §1), emitido a la hora actual del {@link MutableClock}. */
+    protected String obtainToken(String email) throws Exception {
         String body = mockMvc.perform(post(LOGIN_PATH).contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("email", ANA_EMAIL, "password", DEMO_PASSWORD))))
+                        .content(objectMapper.writeValueAsString(Map.of("email", email, "password", DEMO_PASSWORD))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         return objectMapper.readTree(body).get("token").asText();

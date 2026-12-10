@@ -37,6 +37,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class AuthApiTest extends ApiTestBase {
 
     private static final String ME = "/api/auth/me";
+    private static final String QUOTES = "/api/quotes";
     private static final String INVALID_CREDENTIALS_MESSAGE = "Usuario o contraseña incorrectos";
     private static final String UNAUTHENTICATED_MESSAGE = "Sesión inválida o vencida";
 
@@ -106,6 +107,26 @@ class AuthApiTest extends ApiTestBase {
 
         clock.setInstant(OffsetDateTime.parse("2026-11-20T18:00:01-03:00"));
         expectUnauthenticated(mockMvc.perform(get(ME).header(HttpHeaders.AUTHORIZATION, bearer(token))));
+    }
+
+    @Test
+    @DisplayName("CA-AUTH-04 — (a) GET /api/quotes sin Authorization: 401 UNAUTHENTICATED")
+    void caAuth04aQuotesWithoutToken() throws Exception {
+        expectUnauthenticated(mockMvc.perform(get(QUOTES)));
+    }
+
+    @Test
+    @DisplayName("CA-AUTH-04 — GET /api/quotes: (b) token de las 10:00 con el reloj a las 17:59:59: 200; (c) a las 18:00:01: 401 UNAUTHENTICATED")
+    void caAuth04QuotesTokenExpiration() throws Exception {
+        String token = obtainToken();
+
+        clock.setInstant(OffsetDateTime.parse("2026-11-20T17:59:59-03:00"));
+        mockMvc.perform(get(QUOTES).header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]", true));
+
+        clock.setInstant(OffsetDateTime.parse("2026-11-20T18:00:01-03:00"));
+        expectUnauthenticated(mockMvc.perform(get(QUOTES).header(HttpHeaders.AUTHORIZATION, bearer(token))));
     }
 
     @Test

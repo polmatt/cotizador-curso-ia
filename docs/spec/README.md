@@ -147,8 +147,8 @@ Cada etapa se implementa completa (código, tests y verificación) antes de pasa
 | 2 | Clientes | CA-CLI-01 a 09, CA-CLI-10 (a), CA-CLI-13, CA-CLI-14 | 02 §4, 03 §4.1–4.2 |
 | 3 | Catálogo, valuación y planes | CA-VEH-01, 02, 04 a 07, 08 (a), 10 · CA-SUM-01 a 05, 08 (a), 09 · CA-PLAN-01 | 02 §5, 03 §4.3 y §5.1 |
 | 4 | Cálculo del precio | CA-CALC-01 a 10 · CA-CLI-10 (b), 11, 12 · CA-VEH-03, 08 (b), 09, 11, 12 (a), 13, 14 · CA-SUM-06, 07, 08 (b) · CA-PLAN-02, 03 | 02 §6.1–6.2, 03 §5.2–5.3 |
-| 5 | Cotizaciones (guardar, listar, ver, vencer) | CA-COT-* · CA-CALC-11 · CA-CLI-10 (c) · CA-VEH-12 (b) · CA-AUTH-04 sobre `GET /api/quotes` | 02 §6, 03 §7.1–7.3 |
-| 6 | Pólizas (emitir, ver) | CA-EMI-*, CA-POL-* | 02 §7, 03 §7.4 |
+| 5 | Cotizaciones (guardar, listar, ver, vencer) | CA-COT-01 a 11 · CA-CALC-11 · CA-CLI-10 (c) · CA-VEH-12 (b) · CA-AUTH-04 sobre `GET /api/quotes` | 02 §6, 03 §7.1–7.3 |
+| 6 | Pólizas (emitir, ver) | CA-EMI-*, CA-POL-* · CA-COT-12, 13 | 02 §7, 03 §7.4 |
 | 7 | Frontend completo | CA-UI-* | 04 completo |
 
 ---
