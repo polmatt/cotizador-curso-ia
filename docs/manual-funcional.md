@@ -421,6 +421,7 @@ Una póliza con fecha de inicio futura se muestra como Activa desde su emisión.
 | Cotización o póliza de otro productor, o inexistente | Cotización no encontrada / Póliza no encontrada |
 | Cotización guardada | Cotización [número] guardada |
 | Póliza emitida | Póliza [número] emitida correctamente |
+| Título de la aplicación (pestaña, ingreso y encabezado) | Cotizador Allianz |
 
 ---
 

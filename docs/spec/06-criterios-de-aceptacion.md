@@ -305,6 +305,7 @@ Tests de componente con Vitest (Angular `TestBed` + `HttpTestingController` + ha
 | CA-UI-13 | V6 | Nueva cotización | Escribir `abc123` en Patente. Después, escribir `ab1` y salir del campo. | El control vale `ABC123`. Con `AB1`: "La patente debe tener el formato ABC123". |
 | CA-UI-14 | 9 | Nueva cotización | Entrar al campo Patente y salir sin escribir. | "Completá este campo". |
 | CA-UI-15 | C3, C4 | Nueva cotización | (a) CUIT `30-71234567-2` → Buscar. (b) DNI `30123456` → Buscar. | (a) "El número de documento no es válido" y **ninguna** petición HTTP. (b) Una petición `GET /api/customers?documentType=DNI&documentNumber=30123456`. |
+| CA-UI-16 | 9 | Ingreso y encabezado | (a) Abrir `/login`. (b) Ingresar y ver el encabezado. (c) Mirar el título del documento. | (a) La tarjeta de ingreso muestra el título de la aplicación del manual §9. (b) El encabezado muestra ese mismo título y lleva a `/quotes`. (c) `document.title` es ese mismo título. |
 
 ---
 
@@ -321,8 +322,8 @@ Tests de componente con Vitest (Angular `TestBed` + `HttpTestingController` + ha
 | COT | 13 | 0 | 13 | 0 |
 | EMI | 11 | 1 | 10 | 0 |
 | POL | 2 | 0 | 2 | 0 |
-| UI | 15 | 0 | 0 | 15 |
-| **Total** | **96** | **5** | **76** | **15** |
+| UI | 16 | 0 | 0 | 16 |
+| **Total** | **97** | **5** | **76** | **16** |
 
 **Definición de terminado** para cada etapa de desarrollo:
 

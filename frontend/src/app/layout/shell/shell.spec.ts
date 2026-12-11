@@ -42,4 +42,13 @@ describe('Shell', () => {
     expect(TestBed.inject(AuthStore).isLoggedIn()).toBe(false);
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
   });
+
+  it('CA-UI-16 — (b) el encabezado dice Cotizador Allianz y lleva a /quotes', async () => {
+    const harness = await RouterTestingHarness.create('/quotes');
+    const link: HTMLAnchorElement = (harness.fixture.nativeElement as HTMLElement).querySelector(
+      'a.shell-title',
+    )!;
+    expect(link.textContent?.trim()).toBe('Cotizador Allianz');
+    expect(link.getAttribute('href')).toBe('/quotes');
+  });
 });

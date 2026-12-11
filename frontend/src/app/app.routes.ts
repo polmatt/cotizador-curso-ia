@@ -2,18 +2,21 @@ import { Routes } from '@angular/router';
 
 import { authGuard, loginGuard } from './core/auth/auth.guard';
 import { Shell } from './layout/shell/shell';
+import { APP_TITLE } from './shared/app-title';
 
 /** Rutas (04-frontend §3). Las autenticadas van dentro del shell. */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'quotes' },
   {
     path: 'login',
+    title: APP_TITLE,
     canActivate: [loginGuard],
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
   {
     path: '',
     component: Shell,
+    title: APP_TITLE,
     canActivate: [authGuard],
     canActivateChild: [authGuard],
     children: [

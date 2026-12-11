@@ -33,18 +33,25 @@ Leé las partes de la SPEC que toca el pedido (`docs/spec/README.md`, `01` a `06
 1. Creá la rama desde `master`: `git checkout -b $ARGUMENTS-<resumen-corto-en-kebab-case>`.
 2. Corré `python scripts/jira.py transition $ARGUMENTS "En curso" "In Progress"`. Si ninguno de esos estados existe, el script no hace nada y se sigue.
 3. Aplicá los cambios a la SPEC que aprobé.
+4. Comentá en Jira el plan aprobado (ver "Seguimiento en Jira", al final).
 
 ## 4. Implementar
 
 Delegá en el agente `implementador`. Si el ticket toca backend y frontend, mandale una tarea para cada parte. Pasale el `.md`, las secciones de la SPEC y el plan aprobado. Si vuelve con preguntas, traémelas.
 
+Cuando termine, comentá en Jira qué se implementó: archivos y criterios con test.
+
 ## 5. Probar
 
-Delegá en el agente `tester`. Si algo falla, devolvele las fallas al `implementador` y volvé a probar. Si después de 3 vueltas sigue fallando, pará y mostrame el estado.
+Delegá en el agente `tester`. Si algo falla, devolvele las fallas al `implementador` y volvé a probar. Si después de 3 vueltas sigue fallando, pará, comentá en Jira qué sigue fallando y mostrame el estado.
+
+Cuando pase, comentá en Jira el resultado: cantidad de tests, build y trazabilidad.
 
 ## 6. Revisar
 
 Delegá en el agente `revisor-spec` la revisión de los cambios contra la SPEC y contra el `.md` del ticket. Los hallazgos bloqueantes vuelven al paso 4, y después se repite el paso 5.
+
+Cuando no queden bloqueantes, comentá en Jira el resultado de la revisión y las correcciones que se hicieron.
 
 ## 7. Cerrar
 
@@ -53,7 +60,12 @@ Cuando se cumpla la definición de terminado (06 §12):
 1. Mostrame un resumen: criterios cubiertos (ID → test), resultado de los tests, hallazgos de la revisión y decisiones que hayas tomado.
 2. Hacé el commit solo con los archivos del ticket: `git add <archivos>` y `git commit -m "$ARGUMENTS: <resumen>"`.
 3. Subí la rama y abrí el PR contra `master`: `git push -u origin <rama>` y `gh pr create --base master --title "$ARGUMENTS: <resumen>" --body-file <archivo>`. El cuerpo es el resumen del punto 1 más el link al ticket.
-4. Esperá la CI con `gh pr checks <número> --watch`. Si falla, volvé al paso 4.
-5. Escribí en `.tickets/$ARGUMENTS/comentario.md` el resumen y el link al PR, y publicalo: `python scripts/jira.py comment $ARGUMENTS --file .tickets/$ARGUMENTS/comentario.md`.
-6. Corré `python scripts/jira.py transition $ARGUMENTS "En revisión" "In Review" "Code Review"`. Si ninguno existe, se sigue.
-7. Pasame el link del PR. **No lo mergees**: lo mergeo yo.
+4. Comentá en Jira que el PR está abierto, con su link, y que se espera la CI.
+5. Esperá la CI con `gh pr checks <número> --watch`. Si falla, comentá en Jira qué falló y volvé al paso 4.
+6. Con la CI en verde, publicá el comentario final: el resumen del punto 1 y el link al PR.
+7. Corré `python scripts/jira.py transition $ARGUMENTS "En revisión" "In Review" "Code Review"`. Si ninguno existe, se sigue.
+8. Pasame el link del PR. **No lo mergees**: lo mergeo yo.
+
+## Seguimiento en Jira
+
+Cada comentario se escribe en `.tickets/$ARGUMENTS/<n>-<etapa>.md` (por ejemplo `1-plan.md`, `2-implementacion.md`) y se publica con `python scripts/jira.py comment $ARGUMENTS --file <archivo>`. Son cortos: una línea de título con la etapa y tres o cuatro viñetas. No pegues código ni salidas largas. Si un comentario no se puede publicar, avisame y seguí: el seguimiento no frena el ticket.
