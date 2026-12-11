@@ -130,6 +130,25 @@ class JiraTest(unittest.TestCase):
         self.assertEqual(result["commentId"], "100")
         self.assertEqual(fake.calls[0][2], {"body": "Resumen del cierre"})
 
+    def test_time_spent_accepts_jira_format(self) -> None:
+        self.assertEqual(jira._time_spent("2h"), "2h")
+        self.assertEqual(jira._time_spent(" 1H   30m "), "1h 30m")
+        self.assertEqual(jira._time_spent("1.5h"), "1.5h")
+        for bad in ("", "2", "dos horas", "1h30", "-1h"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                jira._time_spent(bad)
+
+    def test_worklog_posts_time_and_comment(self) -> None:
+        fake = FakeJira({("POST", "/issue/COT-1/worklog"): {"id": "200"}})
+        result = jira.cmd_worklog(fake, argparse.Namespace(key="COT-1", time="1h 30m", comment=" Implementación "))
+        self.assertEqual(result, {"key": "COT-1", "timeSpent": "1h 30m", "worklogId": "200"})
+        self.assertEqual(fake.calls[0][2], {"timeSpent": "1h 30m", "comment": "Implementación"})
+
+    def test_worklog_without_comment_sends_only_time(self) -> None:
+        fake = FakeJira({("POST", "/issue/COT-1/worklog"): {"id": "201"}})
+        jira.cmd_worklog(fake, argparse.Namespace(key="COT-1", time="30m", comment=None))
+        self.assertEqual(fake.calls[0][2], {"timeSpent": "30m"})
+
 
 if __name__ == "__main__":
     unittest.main()

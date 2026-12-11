@@ -57,14 +57,15 @@ Cuando no queden bloqueantes, comentá en Jira el resultado de la revisión y la
 
 Cuando se cumpla la definición de terminado (06 §12):
 
-1. Mostrame un resumen: criterios cubiertos (ID → test), resultado de los tests, hallazgos de la revisión y decisiones que hayas tomado.
+1. Mostrame un resumen: criterios cubiertos (ID → test), resultado de los tests, hallazgos de la revisión y decisiones que hayas tomado. Al final, preguntame **cuántas horas cargar** en el ticket. No las calcules ni las inventes: son horas que se le imputan a una persona. Seguí con los puntos siguientes mientras respondo.
 2. Hacé el commit solo con los archivos del ticket: `git add <archivos>` y `git commit -m "$ARGUMENTS: <resumen>"`.
 3. Subí la rama y abrí el PR contra `master`: `git push -u origin <rama>` y `gh pr create --base master --title "$ARGUMENTS: <resumen>" --body-file <archivo>`. El cuerpo es el resumen del punto 1 más el link al ticket.
 4. Comentá en Jira que el PR está abierto, con su link, y que se espera la CI.
 5. Esperá la CI con `gh pr checks <número> --watch`. Si falla, comentá en Jira qué falló y volvé al paso 4.
 6. Con la CI en verde, publicá el comentario final: el resumen del punto 1 y el link al PR.
-7. Corré `python scripts/jira.py transition $ARGUMENTS "En revisión" "In Review" "Code Review"`. Si ninguno existe, se sigue.
-8. Pasame el link del PR. **No lo mergees**: lo mergeo yo.
+7. Cargá las horas que te dije: `python scripts/jira.py worklog $ARGUMENTS "<tiempo>" --comment "$ARGUMENTS: <resumen>"`. El tiempo va en formato Jira: `30m`, `2h`, `1h 30m`. Si todavía no te respondí, esperá la respuesta: hay flujos de Jira que no permiten pasar a revisión sin horas cargadas.
+8. Corré `python scripts/jira.py transition $ARGUMENTS "En revisión" "In Review" "Code Review"`. Si ninguno está disponible, el script muestra los estados disponibles: pasámelos y seguí.
+9. Pasame el link del PR. **No lo mergees**: lo mergeo yo.
 
 ## Seguimiento en Jira
 

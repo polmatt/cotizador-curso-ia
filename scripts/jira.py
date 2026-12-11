@@ -17,6 +17,9 @@ Comandos:
         (por defecto .tickets/CLAVE/). Si hay más de uno, toma el más reciente y lo avisa.
     python scripts/jira.py comment CLAVE --file ARCHIVO
         Agrega como comentario el texto del archivo.
+    python scripts/jira.py worklog CLAVE TIEMPO [--comment TEXTO]
+        Carga horas trabajadas (TIEMPO en formato Jira: 30m, 2h, "1h 30m", 1d). Hay flujos que
+        no habilitan el paso a revisión hasta que el ticket tiene horas cargadas.
     python scripts/jira.py transition CLAVE "Estado 1" ["Estado 2" …]
         Mueve el ticket al primer estado de la lista que esté disponible. Si ya está en uno de
         ellos, o si ninguno está disponible, no hace nada y termina bien (no bloquea el flujo).
@@ -41,6 +44,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ENV_VARS = ("JIRA_BASE_URL", "JIRA_EMAIL", "JIRA_API_TOKEN")
 KEY_PATTERN = re.compile(r"^[A-Z][A-Z0-9_]*-\d+$")
+TIME_PATTERN = re.compile(r"^\d+(\.\d+)?[wdhm](\s\d+(\.\d+)?[wdhm])*$")
 TIMEOUT = 30
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -173,6 +177,22 @@ def cmd_comment(jira: Jira, args: argparse.Namespace) -> dict[str, Any]:
     return {"key": args.key, "commentId": (created or {}).get("id")}
 
 
+def _time_spent(value: str) -> str:
+    spent = " ".join(value.split()).lower()
+    if not TIME_PATTERN.match(spent):
+        raise argparse.ArgumentTypeError(f"'{value}' no es un tiempo de Jira (por ejemplo 30m, 2h o 1h 30m).")
+    return spent
+
+
+def cmd_worklog(jira: Jira, args: argparse.Namespace) -> dict[str, Any]:
+    body: dict[str, Any] = {"timeSpent": args.time}
+    if args.comment:
+        body["comment"] = args.comment.strip()
+    created = jira.api(f"/issue/{quote(args.key)}/worklog", "POST", body)
+    _log(f"[OK] {args.time} cargadas en {args.key}.")
+    return {"key": args.key, "timeSpent": args.time, "worklogId": (created or {}).get("id")}
+
+
 def cmd_transition(jira: Jira, args: argparse.Namespace) -> dict[str, Any]:
     wanted = [s.strip().lower() for s in args.statuses]
     issue = jira.api(f"/issue/{quote(args.key)}?fields=status")
@@ -209,12 +229,17 @@ def main(argv: list[str] | None = None) -> int:
     comment = sub.add_parser("comment", help="agrega un comentario")
     comment.add_argument("key", type=_key)
     comment.add_argument("--file", required=True, help="archivo con el texto del comentario")
+    worklog = sub.add_parser("worklog", help="carga horas trabajadas")
+    worklog.add_argument("key", type=_key)
+    worklog.add_argument("time", type=_time_spent, help="tiempo en formato Jira: 30m, 2h, 1h 30m, 1d")
+    worklog.add_argument("--comment", help="descripción del trabajo (opcional)")
     transition = sub.add_parser("transition", help="mueve el ticket al primer estado disponible")
     transition.add_argument("key", type=_key)
     transition.add_argument("statuses", nargs="+")
     args = parser.parse_args(argv)
 
-    commands = {"check": cmd_check, "get": cmd_get, "comment": cmd_comment, "transition": cmd_transition}
+    commands = {"check": cmd_check, "get": cmd_get, "comment": cmd_comment, "worklog": cmd_worklog,
+                "transition": cmd_transition}
     try:
         result = commands[args.command](Jira.from_env(), args)
     except ConfigError as error:
