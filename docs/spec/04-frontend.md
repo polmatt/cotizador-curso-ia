@@ -24,7 +24,7 @@ frontend/
         │   ├── pipes/         ars.pipe.ts, rate.pipe.ts, factor.pipe.ts
         │   ├── forms/         amount-input.directive.ts (suma asegurada, §2),
         │   │                  error-state.matcher.ts (cuándo se ven los errores, §6)
-        │   ├── labels.ts      textos de códigos (§7)
+        │   ├── labels.ts      textos de códigos (§7) y textos fijos de pantalla (§6)
         │   └── components/    quote-summary (bloques de solo lectura que comparten cotización y póliza),
         │                      alert (errores de negocio), status-chip (estado)
         ├── layout/            shell (encabezado con el nombre del productor y "Salir")
@@ -45,7 +45,7 @@ frontend/
 
 - `LOCALE_ID = 'es-AR'` con `registerLocaleData(localeEsAr)`.
 - `provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))`.
-- **Tema** (`styles.scss`): Material 3 con `@include mat.theme((color: (primary: mat.$azure-palette, theme-type: light), typography: Roboto, density: 0))`. Los colores propios (alertas, chips de estado) usan los tokens del sistema (`--mat-sys-*`), no colores fijos.
+- **Tema** (`styles.scss`): Material 3 con `@include mat.theme((color: (primary: mat.$azure-palette, theme-type: light), typography: Roboto, density: 0))`. Los colores propios (alertas, chips de estado) usan los tokens del sistema (`--mat-sys-*`), no colores fijos. La única excepción es el verde de `status-success` (§7), que Material 3 no trae y se define como variable en `styles.scss`.
 - **Fechas** (datepicker): adaptador de `date-fns` con `provideDateFnsAdapter(…)` de `@angular/material-date-fns-adapter` y `{ provide: MAT_DATE_LOCALE, useValue: es }` (locale `es` de `date-fns`: la semana empieza el lunes). Formato de entrada y de muestra `dd/MM/yyyy`. Los textos del calendario se traducen con un `MatDatepickerIntl` propio en español. Al enviar a la API, la fecha se convierte con `format(date, 'yyyy-MM-dd')`.
 - **Errores de los campos**: `{ provide: ErrorStateMatcher, useClass: TouchedOrDirtyErrorStateMatcher }` (ver §6).
 - **Avisos**: `MatSnackBar`. Como el snackbar se abre sobre la capa global de Angular Material, sigue visible al cambiar de ruta. Duración 5 segundos, con acción "Cerrar".
@@ -81,7 +81,7 @@ frontend/
 | `/policies/:number` | Detalle de póliza | `authGuard` |
 | `''` y `**` | Redirigen a `/quotes` | — |
 
-- **`AuthStore`**: guarda `token`, `expiresAt` y `producer` en `localStorage` (clave `cotizador.session`) y los expone como signals. `isLoggedIn = computed(() => token && expiresAt > ahora)`.
+- **`AuthStore`**: guarda `token`, `expiresAt` y `producer` en `localStorage` (clave `cotizador.session`) y los expone como signals. `isLoggedIn()` es un método (no un `computed`, porque la hora no es un signal) que devuelve `token && expiresAt > ahora` con la hora del momento en que se llama; así el guard detecta un token vencido con la pestaña abierta (P13).
 - **`authGuard`**: si no hay sesión válida, navega a `/login`.
 - **`authInterceptor`**: agrega `Authorization: Bearer …` a toda petición a `/api`, salvo `/api/auth/login`.
 - **`errorInterceptor`**: convierte la respuesta de error en `ApiError`. Si recibe `401 UNAUTHENTICATED`, limpia la sesión y navega a `/login`. Si recibe un error de red o un 500, muestra un aviso (snackbar) con "Ocurrió un error inesperado".
@@ -183,7 +183,7 @@ Se arma con `breakdown`, `monthlyPremium`, `taxRate`, `taxAmount` y `totalAmount
 ### 4.3. Detalle de cotización (`/quotes/:number`) — manual 5.3
 
 - `GET /api/quotes/:number`. `404` → "Cotización no encontrada" y un enlace a Mis cotizaciones.
-- Encabezado: número, estado (`app-status-chip`), fecha de creación y fecha de vencimiento.
+- Encabezado: número, estado (`app-status-chip`), fecha de creación y fecha de vencimiento. La fecha de creación (`createdAt`) se muestra en hora argentina (`date:'dd/MM/yyyy':'-0300'`); las fechas sin hora se muestran sin conversión de zona.
 - Bloques de solo lectura (`quote-summary`): cliente, vehículo (tipo, año, marca, modelo, versión, uso, patente), plan y suma asegurada, y el desglose completo (mismo formato que §4.2).
 - Si `status = EMITTED`: "Póliza `POL-…`" con enlace a `/policies/POL-…`.
 - **Emitir póliza**: habilitado **solo** si `status = CALCULATED` (E1). Con `EMITTED` o `EXPIRED` se ve deshabilitado.
@@ -211,7 +211,7 @@ Se arma con `breakdown`, `monthlyPremium`, `taxRate`, `taxAmount` y `totalAmount
 | Columna | Contenido | Ejemplo |
 | --- | --- | --- |
 | Número | `number` | COT-2026-000001 |
-| Fecha | `createdAt` como `dd/MM/yyyy` | 20/11/2026 |
+| Fecha | `createdAt` como `dd/MM/yyyy`, en hora argentina (`-0300`) | 20/11/2026 |
 | Cliente | `customerName` | Lucía Fernández |
 | Vehículo | tipo · marca modelo | Auto · Volkswagen Gol |
 | Plan | `planName` | Terceros completo |
@@ -236,8 +236,8 @@ Los validadores del front repiten las reglas del backend para dar respuesta inme
 
 | Pipe | Entrada → salida |
 | --- | --- |
-| `ars` | `56061.72` → `$ 56.061,72` (`'1.2-2'`); con `ars:0` → `$ 8.640.000` |
-| `rate` | `0.0025` → `0,25 %`; `0.21` → `21 %` |
+| `ars` | `56061.72` → `$ 56.061,72` (`'1.2-2'`); con `ars:0` → `$ 8.640.000`. La suma asegurada (en el desglose y en los detalles) se muestra sin decimales si es entera (`$ 10.800.000`) y con 2 si tiene centavos (`$ 10.800.000,10`) |
+| `rate` | `0.0025` → `0,25 %`; `0.21` → `21 %`; `0.001` → `0,10 %`. Sin decimales si el porcentaje es entero, con 2 si no |
 | `factor` | `1.2` → `1,20` |
 | `date` | `'dd/MM/yyyy'` |
 
@@ -252,7 +252,7 @@ Los validadores del front repiten las reglas del backend para dar respuesta inme
 | 401 `UNAUTHENTICATED` | Redirige a `/login` |
 | 500 o error de red | Aviso (snackbar) "Ocurrió un error inesperado" |
 
-El front **muestra el `message` que manda la API** y no tiene su propio catálogo de mensajes de negocio. La única excepción son los validadores locales de §5, que usan los mismos textos.
+El front **muestra el `message` que manda la API** y no tiene su propio catálogo de mensajes de negocio. Las únicas excepciones son los validadores locales de §5, que usan los mismos textos, y los textos fijos de las pantallas que la API no manda, escritos en §4 y en el manual §9: "El cliente debe ser mayor de 18 años" (P9), "Cotización [número] guardada", "Póliza [número] emitida correctamente", "Todavía no tenés cotizaciones", "Mínimo $ [mín] · Máximo $ [máx]", "Ocurrió un error inesperado" (error de red) y "La fecha de inicio debe estar entre hoy y los próximos 30 días" (fecha escrita fuera del `[min]`/`[max]` del datepicker del diálogo Emitir; el envío no se bloquea y el backend también lo valida, E4). Están en `labels.ts`.
 
 **Cuándo se ve el error de un campo.** `<mat-error>` solo aparece cuando el `ErrorStateMatcher` lo indica. `TouchedOrDirtyErrorStateMatcher` muestra el error si el control es inválido y además se salió del campo (`touched`), se escribió en él (`dirty`) o se intentó enviar el formulario. Así, "Completá este campo" aparece al salir de un campo vacío (CA-UI-14) y el error de rango aparece mientras se escribe la suma (CA-UI-06).
 

@@ -23,3 +23,122 @@ body {
   margin: 0;
   height: 100%;
 }
+
+// ---- Colores propios (04-frontend §7) ----
+
+:root {
+  --app-success-container: #c4eed0;
+  --app-on-success-container: #0a3818;
+}
+
+// ---- Estado (app-status-chip, 04-frontend §7) ----
+
+.status-info {
+  @include mat.chips-overrides(
+    (
+      elevated-container-color: var(--mat-sys-primary-container),
+      label-text-color: var(--mat-sys-on-primary-container),
+      outline-width: 0,
+    )
+  );
+}
+
+.status-success {
+  @include mat.chips-overrides(
+    (
+      elevated-container-color: var(--app-success-container),
+      label-text-color: var(--app-on-success-container),
+      outline-width: 0,
+    )
+  );
+}
+
+.status-neutral {
+  @include mat.chips-overrides(
+    (
+      elevated-container-color: var(--mat-sys-surface-container-high),
+      label-text-color: var(--mat-sys-on-surface),
+      outline-width: 0,
+    )
+  );
+}
+
+// ---- Diseño de las pantallas ----
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-small);
+  }
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 16px;
+
+  mat-form-field {
+    flex: 1 1 220px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+mat-card-content {
+  padding-top: 16px;
+}
+
+.data-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+
+  dt {
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font: var(--mat-sys-body-large);
+  }
+}
+
+// Opciones del desplegable de planes: nombre y, debajo, la descripción (04-frontend §4.2).
+.plan-panel {
+  .plan-name,
+  .plan-description {
+    display: block;
+  }
+
+  .plan-description {
+    font: var(--mat-sys-body-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .mat-mdc-option {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}

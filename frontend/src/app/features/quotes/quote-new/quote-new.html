@@ -1,0 +1,190 @@
+<form class="page" [formGroup]="form" (ngSubmit)="calculate()">
+  <header class="page-header">
+    <h1>Nueva cotización</h1>
+  </header>
+
+  <!-- Bloque 1 — Cliente -->
+  <mat-card appearance="outlined" class="customer-block">
+    <mat-card-header><mat-card-title>Cliente</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de documento</mat-label>
+          <mat-select formControlName="documentType">
+            <mat-option value="DNI">DNI</mat-option>
+            <mat-option value="CUIT">CUIT</mat-option>
+          </mat-select>
+          <mat-error>{{ errorOf('documentType') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Número</mat-label>
+          <input
+            matInput
+            formControlName="documentNumber"
+            autocomplete="off"
+            (keydown.enter)="onDocumentEnter($event)"
+          />
+          <mat-error>{{ errorOf('documentNumber') }}</mat-error>
+        </mat-form-field>
+
+        <button
+          matButton="outlined"
+          type="button"
+          class="search-button"
+          [disabled]="searching()"
+          (click)="search()"
+        >
+          Buscar
+        </button>
+      </div>
+
+      @if (customerError(); as message) {
+        <app-alert [message]="message" />
+      }
+      @if (customer(); as customer) {
+        <app-customer-data [customer]="customer" />
+        @if (underage()) {
+          <app-alert class="block-alert" [message]="underageMessage" />
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Bloque 2 — Vehículo -->
+  <mat-card appearance="outlined" class="vehicle-block">
+    <mat-card-header><mat-card-title>Vehículo</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de vehículo</mat-label>
+          <mat-select formControlName="vehicleType">
+            @for (type of vehicleTypes(); track type.code) {
+              <mat-option [value]="type.code">{{ type.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorOf('vehicleType') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Año de fabricación</mat-label>
+          <mat-select formControlName="year">
+            @for (year of years(); track year) {
+              <mat-option [value]="year">{{ year }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorOf('year') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Marca</mat-label>
+          <mat-select formControlName="brandId">
+            @for (brand of brands(); track brand.id) {
+              <mat-option [value]="brand.id">{{ brand.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorOf('brandId') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Modelo</mat-label>
+          <mat-select formControlName="modelId">
+            @for (model of models(); track model.id) {
+              <mat-option [value]="model.id">{{ model.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorOf('modelId') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Versión</mat-label>
+          <mat-select formControlName="versionId">
+            @for (version of versions(); track version.id) {
+              <mat-option [value]="version.id">{{ version.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorOf('versionId') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de uso</mat-label>
+          <mat-select formControlName="usageType">
+            @for (usage of usageTypes(); track usage.code) {
+              <mat-option [value]="usage.code">{{ usage.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorOf('usageType') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Patente</mat-label>
+          <input matInput formControlName="plate" maxlength="6" autocomplete="off" />
+          <mat-error>{{ errorOf('plate') }}</mat-error>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Bloque 3 — Plan y suma asegurada -->
+  <mat-card appearance="outlined" class="plan-block">
+    <mat-card-header><mat-card-title>Plan y suma asegurada</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Plan</mat-label>
+          <mat-select formControlName="planCode" panelClass="plan-panel">
+            <mat-select-trigger>{{ selectedPlanName() }}</mat-select-trigger>
+            @for (plan of plans(); track plan.code) {
+              <mat-option [value]="plan.code">
+                <span class="plan-name">{{ plan.name }}</span>
+                <span class="plan-description">{{ plan.description }}</span>
+              </mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ errorOf('planCode') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Suma asegurada</mat-label>
+          <span matTextPrefix>$&nbsp;</span>
+          <input matInput appAmountInput formControlName="insuredAmount" />
+          @if (rangeHint(); as hint) {
+            <mat-hint>{{ hint }}</mat-hint>
+          }
+          <mat-error>{{ errorOf('insuredAmount') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      @if (valuationError(); as message) {
+        <app-alert [message]="message" />
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Botones y resultado -->
+  @if (businessError(); as message) {
+    <app-alert [message]="message" />
+  }
+
+  <div class="actions">
+    <button matButton="filled" type="submit" [disabled]="!canQuote()">Cotizar</button>
+    @if (result()) {
+      <button matButton="filled" type="button" [disabled]="saving()" (click)="save()">
+        Guardar cotización
+      </button>
+    }
+  </div>
+
+  @if (result(); as result) {
+    <mat-card appearance="outlined" class="result-block">
+      <mat-card-header><mat-card-title>Resultado</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <app-quote-breakdown [data]="result" />
+      </mat-card-content>
+    </mat-card>
+  }
+</form>
