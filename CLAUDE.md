@@ -33,8 +33,9 @@ No copies la SPEC en el código ni en otras notas: citá la sección (por ejempl
 ## Cómo se trabaja
 
 - **Por etapas** (SPEC README §6), con `/implementar-etapa <n>`. Una etapa está terminada cuando cumple la definición de terminado de `06-criterios-de-aceptacion.md` §12.
+- **Por tickets de Jira**, con `/implementar-ticket <CLAVE>`: lee el `.md` adjunto al ticket y sigue los mismos pasos. Cada ticket va en su rama desde `master` (`<CLAVE>-<resumen>`), con commits `<CLAVE>: <resumen>` y un PR; el PR lo mergea el usuario. Los scripts de Jira (`scripts/jira.py`) toman las credenciales de las variables de entorno `JIRA_BASE_URL`, `JIRA_EMAIL` y `JIRA_API_TOKEN`, y no exigen sprint, versión ni tipo de issue.
 - Cada criterio CA-* tiene al menos un test con su ID en el nombre.
 - Si la SPEC no cubre algo o es ambigua, **preguntá; no supongas**. Si hay que cambiar el comportamiento, primero se cambia la SPEC y después el código.
 - Las decisiones de cada parte están en `.claude/rules/` y se cargan solas al trabajar en esa carpeta.
 - Agentes en `.claude/agents/`: `implementador` escribe el código, `tester` corre las pruebas y `revisor-spec` revisa contra la SPEC.
-- Idioma: código, tablas y JSON en inglés. Textos de la interfaz en español rioplatense, exactamente como el manual. Commits en español: `etapa <n>: <resumen>`.
+- Idioma: código, tablas y JSON en inglés. Textos de la interfaz en español rioplatense, exactamente como el manual. Commits en español: `etapa <n>: <resumen>` o `<CLAVE>: <resumen>`.
