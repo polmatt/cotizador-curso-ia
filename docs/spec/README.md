@@ -196,4 +196,4 @@ Cada etapa se implementa completa (código, tests y verificación) antes de pasa
 | E7, E8 Activa sin aprobación | 03-backend §7.4 | CA-EMI-01 |
 | 8.1 Estados de cotización | 03-backend §7.3 | CA-COT-09 a 12 |
 | 8.2 Estados de póliza | 03-backend §7.3 | CA-POL-01, 02 |
-| 9 Mensajes | 02-api §2.3 | Todos los criterios de error |
+| 9 Mensajes | 02-api §2.3 · 04-frontend §3 | Todos los criterios de error · CA-UI-16 (título de la aplicación) |

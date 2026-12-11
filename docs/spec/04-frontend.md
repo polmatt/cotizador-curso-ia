@@ -25,6 +25,7 @@ frontend/
         │   ├── forms/         amount-input.directive.ts (suma asegurada, §2),
         │   │                  error-state.matcher.ts (cuándo se ven los errores, §6)
         │   ├── labels.ts      textos de códigos (§7) y textos fijos de pantalla (§6)
+        │   ├── app-title.ts   título de la aplicación (§3)
         │   └── components/    quote-summary (bloques de solo lectura que comparten cotización y póliza),
         │                      alert (errores de negocio), status-chip (estado)
         ├── layout/            shell (encabezado con el nombre del productor y "Salir")
@@ -86,6 +87,7 @@ frontend/
 - **`authInterceptor`**: agrega `Authorization: Bearer …` a toda petición a `/api`, salvo `/api/auth/login`.
 - **`errorInterceptor`**: convierte la respuesta de error en `ApiError`. Si recibe `401 UNAUTHENTICATED`, limpia la sesión y navega a `/login`. Si recibe un error de red o un 500, muestra un aviso (snackbar) con "Ocurrió un error inesperado".
 - **Salir** (en el encabezado): limpia la sesión y navega a `/login`.
+- **Título de la aplicación** (manual §9): está en una constante `APP_TITLE` en `shared/`. La usan la tarjeta de ingreso y el encabezado, y va como `title` en las rutas `/login` y del shell para que el router lo ponga en `document.title`. `index.html` tiene el mismo texto para la carga inicial.
 
 ---
 
@@ -252,7 +254,7 @@ Los validadores del front repiten las reglas del backend para dar respuesta inme
 | 401 `UNAUTHENTICATED` | Redirige a `/login` |
 | 500 o error de red | Aviso (snackbar) "Ocurrió un error inesperado" |
 
-El front **muestra el `message` que manda la API** y no tiene su propio catálogo de mensajes de negocio. Las únicas excepciones son los validadores locales de §5, que usan los mismos textos, y los textos fijos de las pantallas que la API no manda, escritos en §4 y en el manual §9: "El cliente debe ser mayor de 18 años" (P9), "Cotización [número] guardada", "Póliza [número] emitida correctamente", "Todavía no tenés cotizaciones", "Mínimo $ [mín] · Máximo $ [máx]", "Ocurrió un error inesperado" (error de red) y "La fecha de inicio debe estar entre hoy y los próximos 30 días" (fecha escrita fuera del `[min]`/`[max]` del datepicker del diálogo Emitir; el envío no se bloquea y el backend también lo valida, E4). Están en `labels.ts`.
+El front **muestra el `message` que manda la API** y no tiene su propio catálogo de mensajes de negocio. Las únicas excepciones son los validadores locales de §5, que usan los mismos textos, y los textos fijos de las pantallas que la API no manda, escritos en §4 y en el manual §9: "El cliente debe ser mayor de 18 años" (P9), "Cotización [número] guardada", "Póliza [número] emitida correctamente", "Todavía no tenés cotizaciones", "Mínimo $ [mín] · Máximo $ [máx]", "Ocurrió un error inesperado" (error de red) y "La fecha de inicio debe estar entre hoy y los próximos 30 días" (fecha escrita fuera del `[min]`/`[max]` del datepicker del diálogo Emitir; el envío no se bloquea y el backend también lo valida, E4). Están en `labels.ts`, salvo el título de la aplicación (manual §9), que está en `shared/app-title.ts` (§3).
 
 **Cuándo se ve el error de un campo.** `<mat-error>` solo aparece cuando el `ErrorStateMatcher` lo indica. `TouchedOrDirtyErrorStateMatcher` muestra el error si el control es inválido y además se salió del campo (`touched`), se escribió en él (`dirty`) o se intentó enviar el formulario. Así, "Completá este campo" aparece al salir de un campo vacío (CA-UI-14) y el error de rango aparece mientras se escribe la suma (CA-UI-06).
 

@@ -4,6 +4,7 @@ import { MatToolbar } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
 import { AuthStore } from '../../core/auth/auth.store';
+import { APP_TITLE } from '../../shared/app-title';
 
 /** Encabezado con el nombre del productor y "Salir" (04-frontend §1 y §3). */
 @Component({
@@ -11,7 +12,7 @@ import { AuthStore } from '../../core/auth/auth.store';
   imports: [MatButton, MatToolbar, RouterLink, RouterOutlet],
   template: `
     <mat-toolbar class="shell-toolbar">
-      <a class="shell-title" routerLink="/quotes">Cotizador de seguros</a>
+      <a class="shell-title" routerLink="/quotes">{{ appTitle }}</a>
       <span class="shell-spacer"></span>
       <span class="shell-producer">{{ producerName() }}</span>
       <button matButton type="button" (click)="logout()">Salir</button>
@@ -40,6 +41,7 @@ export class Shell {
   private readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
 
+  protected readonly appTitle = APP_TITLE;
   protected readonly producerName = computed(() => this.authStore.producer()?.fullName ?? '');
 
   logout(): void {

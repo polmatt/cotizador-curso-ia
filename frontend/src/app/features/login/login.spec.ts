@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatButtonHarness } from '@angular/material/button/testing';
+import { MatCardHarness } from '@angular/material/card/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -51,6 +52,11 @@ describe('Login', () => {
     ).setValue(password);
     await (await loader.getHarness(MatButtonHarness.with({ text: 'Ingresar' }))).click();
   }
+
+  it('CA-UI-16 — (a) la tarjeta de ingreso dice Cotizador Allianz', async () => {
+    const card = await loader.getHarness(MatCardHarness);
+    expect(await card.getTitleText()).toBe('Cotizador Allianz');
+  });
 
   it('Ingresar está deshabilitado mientras falte un campo', async () => {
     const button = await loader.getHarness(MatButtonHarness.with({ text: 'Ingresar' }));

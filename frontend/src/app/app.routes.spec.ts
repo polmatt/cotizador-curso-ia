@@ -53,4 +53,19 @@ describe('routes', () => {
       .match('/api/quotes')
       .forEach((req) => req.flush(QUOTE_LIST));
   });
+
+  it('CA-UI-16 — (c) el título del documento es Cotizador Allianz', async () => {
+    document.title = '';
+    expect(await navigate('/login')).toBe('/login');
+    expect(document.title).toBe('Cotizador Allianz');
+
+    TestBed.inject(AuthStore).save(LOGIN_RESPONSE);
+    document.title = '';
+    await TestBed.inject(Router).navigateByUrl('/quotes');
+    expect(TestBed.inject(Router).url).toBe('/quotes');
+    expect(document.title).toBe('Cotizador Allianz');
+    TestBed.inject(HttpTestingController)
+      .match('/api/quotes')
+      .forEach((req) => req.flush(QUOTE_LIST));
+  });
 });

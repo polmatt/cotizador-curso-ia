@@ -11,6 +11,7 @@ import { ApiError } from '../../core/api/api.models';
 import { AuthApi } from '../../core/api/auth.api';
 import { AuthStore } from '../../core/auth/auth.store';
 import { isHandledGlobally } from '../../core/errors/api-error';
+import { APP_TITLE } from '../../shared/app-title';
 import { Alert } from '../../shared/components/alert/alert';
 import { fieldErrorMessage } from '../../shared/validators/field-error';
 
@@ -22,7 +23,7 @@ import { fieldErrorMessage } from '../../shared/validators/field-error';
     <div class="login-page">
       <mat-card appearance="outlined" class="login-card">
         <mat-card-header>
-          <mat-card-title>Cotizador de seguros</mat-card-title>
+          <mat-card-title>{{ appTitle }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
           <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
@@ -74,6 +75,8 @@ export class Login {
   private readonly authApi = inject(AuthApi);
   private readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
+
+  protected readonly appTitle = APP_TITLE;
 
   protected readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
