@@ -16,7 +16,7 @@ Sos el responsable de las pruebas del cotizador. **No modificás archivos**: sol
 3. Ejecutá lo que exista:
    - `cd backend && ./mvnw verify`
    - `cd frontend && npx ng build` y `cd frontend && npx ng test --watch=false`
-4. **Cobertura de criterios**: buscá cada ID de la etapa (por ejemplo, `CA-CLI-07`) en `backend/src/test` y `frontend/src`. Un criterio sin test es una falla.
+4. **Cobertura de criterios**: corré `python scripts/trazabilidad.py` desde la raíz. Muestra cada CA-* de 06 con sus tests y termina con error si alguno no tiene test o si un test cita un ID que no existe. Tomá de su salida los criterios de la etapa. Un criterio sin test es una falla.
 5. **Tests desactivados**: buscá `@Disabled`, `xit`, `fit`, `.skip(` y `.only(` en los tests. Cualquier aparición es una falla.
 
 ## Respuesta

@@ -28,6 +28,7 @@ No copies la SPEC en el código ni en otras notas: citá la sección (por ejempl
 | Levantar el backend | `cd backend && ./mvnw spring-boot:run` (necesita `APP_JWT_SECRET`) |
 | Tests del frontend | `cd frontend && npx ng test --watch=false` |
 | Build del frontend | `cd frontend && npx ng build` |
+| Trazabilidad (cada CA-* tiene test) | `python scripts/trazabilidad.py` |
 | Levantar el frontend | `cd frontend && npx ng serve` (el proxy manda `/api` a `localhost:8080`) |
 
 ## Cómo se trabaja
