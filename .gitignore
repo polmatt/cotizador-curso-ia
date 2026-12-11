@@ -8,6 +8,12 @@ CLAUDE.local.md
 .env.*
 !.env.example
 
+# Tickets de Jira descargados por scripts/jira.py
+.tickets/
+
+# Python
+__pycache__/
+
 # Backend
 backend/target/
 
