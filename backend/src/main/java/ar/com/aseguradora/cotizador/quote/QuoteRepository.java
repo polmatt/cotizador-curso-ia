@@ -1,10 +1,12 @@
 package ar.com.aseguradora.cotizador.quote;
 
+import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -46,7 +48,13 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     int expireOverdue(@Param("producerId") Long producerId, @Param("number") String number,
             @Param("today") LocalDate today);
 
-    /** Número de la póliza emitida a partir de la cotización (como máximo una, E2). */
-    @Query(value = "select number from policies where quote_id = :quoteId", nativeQuery = true)
-    Optional<String> findPolicyNumber(@Param("quoteId") Long quoteId);
+    /**
+     * Emitir póliza, paso 1 (03-backend §7.4): {@code SELECT … WHERE number = :n AND producer_id = :p FOR UPDATE}.
+     * Bloquea la fila hasta el fin de la transacción: una segunda emisión simultánea espera y después ve
+     * {@code EMITTED} (E2). Sin fetch joins, para que el bloqueo sea solo sobre {@code quotes}.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select q from Quote q where q.number = :number and q.producerId = :producerId")
+    Optional<Quote> findByNumberAndProducerIdForUpdate(@Param("number") String number,
+            @Param("producerId") Long producerId);
 }

@@ -19,6 +19,8 @@ Patrones detectados (con la etapa en que aparecieron):
 - **Comentarios en migraciones que copian datos de la SPEC** (etapa 0): revisar comentarios y datos de SQL antes del primer commit.
 - **Decisiones (del plan o del implementador) que no quedan escritas en la SPEC** (etapas 2 a 5): chequear siempre que cada comportamiento observable nuevo tenga su línea en 02/03 y que no contradiga otra sección.
 - **IDs de criterio en tests que no son del criterio** (etapa 5): un test de una regla de la SPEC sin CA (p. ej. desempate por `id`) se etiquetó con un CA existente. Revisar que el ID del `@DisplayName` corresponda a los datos del criterio.
+- **Rules que quedan desactualizadas al cambiar la SPEC** (etapa 6): 03 §8 pasó a admitir la subclase `QuoteExpiredException`, pero `.claude/rules/backend.md` sigue diciendo "la única excepción de negocio es `BusinessException`". Cuando una etapa cambia la SPEC, revisar que el resumen de `.claude/rules/` siga coincidiendo.
+- **Detalles de DTO que se reutilizan sin quedar escritos en la sección que los usa** (etapas 5 y 6): `customer.age` a hoy quedó escrito en 02 §6.5 pero no en §7.2, que solo remite a §4. Revisar que cada DTO compuesto diga de dónde sale cada campo.
 - **Redistribución de criterios entre etapas** (etapas 3, 4 y 5): README §6 reparte criterios de un área entre etapas, pero 06 §12 cuenta por área. Al cerrar cada etapa, contar contra README §6.
 
 **Why:** son fallas que pasan los tests (no hay CA que las cubra) y se repiten al agregar endpoints.

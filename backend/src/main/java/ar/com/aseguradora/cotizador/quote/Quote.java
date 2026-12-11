@@ -24,8 +24,8 @@ import org.hibernate.type.SqlTypes;
 
 /**
  * Cotización guardada (01-modelo §3.10). Guarda los datos de entrada y <strong>todos</strong> los valores usados en
- * el cálculo (snapshot, Q2, D5): nunca se recalcula con las tarifas vigentes. Solo cambia {@code status} (Q4), y ese
- * cambio lo hacen sentencias {@code UPDATE} (03-backend §7.3).
+ * el cálculo (snapshot, Q2, D5): nunca se recalcula con las tarifas vigentes. Solo cambia {@code status} (Q4): al
+ * consultar, con sentencias {@code UPDATE} (03-backend §7.3); al emitir, con la fila bloqueada (03-backend §7.4).
  */
 @Entity
 @Table(name = "quotes")
@@ -198,6 +198,25 @@ public class Quote {
         quote.taxAmount = snapshot.taxAmount();
         quote.totalAmount = snapshot.totalAmount();
         return quote;
+    }
+
+    /**
+     * Paso a vencida al intentar emitirla después de {@code expires_at} (03-backend §7.4 paso 3, manual 8.1). Solo
+     * cambia una cotización {@code CALCULATED}: una emitida nunca vence.
+     */
+    public void markExpired() {
+        if (status != QuoteStatus.CALCULATED) {
+            throw new IllegalStateException("Solo vence una cotización CALCULATED: " + number + " está " + status);
+        }
+        status = QuoteStatus.EXPIRED;
+    }
+
+    /** Pasa a {@code EMITTED} al emitir su póliza (03-backend §7.4 paso 7, E8). Solo desde {@code CALCULATED} (E1). */
+    public void markEmitted() {
+        if (status != QuoteStatus.CALCULATED) {
+            throw new IllegalStateException("Solo se emite una cotización CALCULATED: " + number + " está " + status);
+        }
+        status = QuoteStatus.EMITTED;
     }
 
     public Long getId() {

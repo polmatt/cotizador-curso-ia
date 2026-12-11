@@ -1,2 +1,2 @@
-- [Patrones a revisar](feedback_patrones_a_revisar.md) — riesgos repetibles: 4xx/405, fracción de segundo, reloj leído 2 veces, aserciones, args, decisiones sin SPEC
-- [Diferidos y conocidos](project_diferidos_y_conocidos.md) — diferidos de etapas 0–5 (a etapas 6–7), decisiones aprobadas y desvíos conocidos de la SPEC
+- [Patrones a revisar](feedback_patrones_a_revisar.md) — riesgos repetibles: 4xx/405, fracción de segundo, reloj, aserciones, args, decisiones sin SPEC, rules desactualizadas
+- [Diferidos y conocidos](project_diferidos_y_conocidos.md) — diferidos de etapas 0–6 (a etapa 7), decisiones aprobadas y desvíos conocidos de la SPEC

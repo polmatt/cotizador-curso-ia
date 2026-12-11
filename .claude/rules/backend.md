@@ -27,7 +27,7 @@ Resumen de lo decidido. El detalle está en `docs/spec/03-backend.md`, `02-api.m
 
 ## Errores
 
-- La única excepción de negocio es `BusinessException(ErrorCode, args)`. `GlobalExceptionHandler` arma `{ code, message, fields }` (03 §8).
+- La única excepción de negocio es `BusinessException(ErrorCode, args)`. Su única subclase es `QuoteExpiredException`, solo para el `noRollbackFor` de la emisión (03 §7.4, §8). `GlobalExceptionHandler` arma `{ code, message, fields }` (03 §8).
 - Códigos y mensajes: **exactamente** los de 02-api §2.2 y §2.3. No inventes códigos ni textos.
 
 ## Seguridad

@@ -16,20 +16,36 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
-/** Convierte una {@link Quote} guardada en los DTOs de 02-api §6.5 y §6.6. La entidad no sale de este paquete. */
-final class QuoteMapper {
+/**
+ * Convierte una {@link Quote} guardada en los DTOs de 02-api §6.5 y §6.6. También lo usa {@code PolicyDetail}
+ * (02-api §7.2), que toma cliente, vehículo, plan e importes de su cotización (E6).
+ */
+public final class QuoteMapper {
 
     private static final int AMOUNT_SCALE = 2;
 
     private QuoteMapper() {
     }
 
-    /**
-     * {@code QuoteDetail}. Valuación, factores, desglose e importes salen del snapshot (Q2): el desglose se
-     * reconstruye con los factores guardados (03-backend §5.2). {@code customer.age} se calcula a {@code today}
-     * (02-api §6.5); la edad usada en el cálculo es {@code factors.driverAge}, del snapshot.
-     */
+    /** {@code QuoteDetail} (02-api §6.5): {@code policyNumber} solo si está {@code EMITTED}. */
     static QuoteDetailResponse toDetail(Quote quote, String policyNumber, LocalDate today) {
+        return new QuoteDetailResponse(
+                quote.getNumber(),
+                quote.getStatus(),
+                argentineTime(quote.getCreatedAt()),
+                quote.getQuoteDate(),
+                quote.getExpiresAt(),
+                policyNumber,
+                toCalculation(quote, today));
+    }
+
+    /**
+     * La parte {@code QuoteCalculation} de una cotización guardada. Valuación, factores, desglose e importes salen
+     * del snapshot (Q2): el desglose se reconstruye con los factores guardados (03-backend §5.2).
+     * {@code customer.age} se calcula a {@code today} (02-api §4, §6.5); la edad usada en el cálculo es
+     * {@code factors.driverAge}, del snapshot.
+     */
+    public static QuoteCalculationResponse toCalculation(Quote quote, LocalDate today) {
         VehicleVersion version = quote.getVersion();
         VehicleModel model = version.getModel();
         QuoteCalculationResult.Vehicle vehicle = new QuoteCalculationResult.Vehicle(
@@ -66,14 +82,7 @@ final class QuoteMapper {
                 quote.getInsuredAmount(),
                 factors,
                 premium);
-        return new QuoteDetailResponse(
-                quote.getNumber(),
-                quote.getStatus(),
-                argentineTime(quote.getCreatedAt()),
-                quote.getQuoteDate(),
-                quote.getExpiresAt(),
-                policyNumber,
-                QuoteCalculationResponse.from(result));
+        return QuoteCalculationResponse.from(result);
     }
 
     /** Elemento de "Mis cotizaciones". */
@@ -99,7 +108,7 @@ final class QuoteMapper {
     }
 
     /** Instante con el offset de la hora argentina: {@code 2026-11-20T10:00:00-03:00} (README §4). */
-    private static OffsetDateTime argentineTime(Instant instant) {
+    public static OffsetDateTime argentineTime(Instant instant) {
         return instant.atZone(ClockConfig.ZONE).toOffsetDateTime();
     }
 

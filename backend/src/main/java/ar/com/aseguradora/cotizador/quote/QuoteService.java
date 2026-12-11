@@ -10,6 +10,7 @@ import ar.com.aseguradora.cotizador.common.ErrorCode;
 import ar.com.aseguradora.cotizador.customer.CustomerRepository;
 import ar.com.aseguradora.cotizador.numbering.NumberSequenceService;
 import ar.com.aseguradora.cotizador.numbering.SequenceType;
+import ar.com.aseguradora.cotizador.policy.PolicyRepository;
 import ar.com.aseguradora.cotizador.pricing.PremiumCalculator;
 import ar.com.aseguradora.cotizador.pricing.QuoteCalculationResult;
 import ar.com.aseguradora.cotizador.pricing.QuoteCalculationService;
@@ -33,11 +34,12 @@ public class QuoteService {
     private final VehicleVersionRepository versions;
     private final UsageTypeRepository usageTypes;
     private final PlanRepository plans;
+    private final PolicyRepository policies;
     private final Clock clock;
 
     public QuoteService(QuoteCalculationService calculationService, NumberSequenceService numberSequenceService,
             QuoteRepository quotes, CustomerRepository customers, VehicleVersionRepository versions,
-            UsageTypeRepository usageTypes, PlanRepository plans, Clock clock) {
+            UsageTypeRepository usageTypes, PlanRepository plans, PolicyRepository policies, Clock clock) {
         this.calculationService = calculationService;
         this.numberSequenceService = numberSequenceService;
         this.quotes = quotes;
@@ -45,6 +47,7 @@ public class QuoteService {
         this.versions = versions;
         this.usageTypes = usageTypes;
         this.plans = plans;
+        this.policies = policies;
         this.clock = clock;
     }
 
@@ -129,8 +132,9 @@ public class QuoteService {
         quotes.expireOverdue(producerId, number, today);
         Quote quote = quotes.findByNumberAndProducerId(number, producerId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.QUOTE_NOT_FOUND));
+        // policyNumber solo si está EMITTED (02-api §6.5).
         String policyNumber = quote.getStatus() == QuoteStatus.EMITTED
-                ? quotes.findPolicyNumber(quote.getId()).orElse(null)
+                ? policies.findNumberByQuoteNumberAndProducerId(number, producerId).orElse(null)
                 : null;
         return QuoteMapper.toDetail(quote, policyNumber, today);
     }

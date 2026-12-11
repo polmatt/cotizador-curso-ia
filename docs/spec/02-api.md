@@ -406,7 +406,7 @@ Validaciones, en este orden:
 }
 ```
 
-Los importes y condiciones salen de la cotización de origen (E6).
+Los importes y condiciones salen de la cotización de origen (E6). `customer.age` se calcula a la fecha de hoy, como en §4 y §6.5.
 
 ### 7.3. `GET /api/policies/{number}` — Detalle de póliza
 

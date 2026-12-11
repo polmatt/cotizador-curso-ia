@@ -40,7 +40,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Etapa 5: cotizaciones — guardar, listar, ver y vencer (06 §8, 02-api §6.4–6.7, 03-backend §7.1–7.3). Autenticado
+ * Etapas 5 y 6: cotizaciones — guardar, listar, ver, vencer y su número de póliza (06 §8, 02-api §6.4–6.7, §7.1,
+ * 03-backend §7.1–7.3). Autenticado
  * como Ana Torres; hoy = 20/11/2026 10:00. Si un test mueve el reloj más de 8 horas, pide un token nuevo (06 §1).
  */
 class QuoteApiTest extends ApiTestBase {
@@ -436,6 +437,47 @@ class QuoteApiTest extends ApiTestBase {
         assertThat(statusInDatabase("COT-2026-000001")).isEqualTo("EXPIRED");
     }
 
+    @Test
+    @DisplayName("CA-COT-12 — Guardada el 01/11/2026 (vence el 16/11) y emitida el 05/11: el 20/11/2026 detalle y listado dan EMITTED")
+    void caCot12EmittedQuoteNeverExpires() throws Exception {
+        clock.setInstant(OffsetDateTime.parse("2026-11-01T10:00:00-03:00"));
+        save(in1(), obtainToken())
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.expiresAt").value("2026-11-16"));
+
+        clock.setInstant(OffsetDateTime.parse("2026-11-05T10:00:00-03:00"));
+        emit("COT-2026-000001", "2026-11-05", obtainToken()).andExpect(status().isCreated());
+
+        clock.reset();
+        String freshToken = obtainToken();
+        getDetail("COT-2026-000001", freshToken)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("EMITTED"))
+                .andExpect(jsonPath("$.policyNumber").value("POL-2026-000001"));
+        list(freshToken)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].status").value("EMITTED"));
+        assertThat(statusInDatabase("COT-2026-000001")).isEqualTo("EMITTED");
+    }
+
+    @Test
+    @DisplayName("CA-COT-13 — Detalle antes de emitir: policyNumber null; después de emitir con startDate 2026-11-20: EMITTED y POL-2026-000001")
+    void caCot13PolicyNumberInDetail() throws Exception {
+        save(in1(), token).andExpect(status().isCreated());
+        getDetail("COT-2026-000001", token)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CALCULATED"))
+                .andExpect(jsonPath("$.policyNumber").value(nullValue()));
+
+        emit("COT-2026-000001", "2026-11-20", token).andExpect(status().isCreated());
+
+        getDetail("COT-2026-000001", token)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("EMITTED"))
+                .andExpect(jsonPath("$.policyNumber").value("POL-2026-000001"));
+    }
+
     // ---------------------------------------------------------------- otros criterios de la etapa 5
 
     @Test
@@ -487,32 +529,6 @@ class QuoteApiTest extends ApiTestBase {
     }
 
     // ---------------------------------------------------------------- comportamiento sin criterio propio
-
-    @Test
-    @DisplayName("Una cotización EMITTED no vence: después del vencimiento, detalle y listado siguen EMITTED con su policyNumber")
-    void emittedQuoteNeverExpires() throws Exception {
-        clock.setInstant(OffsetDateTime.parse("2026-11-01T10:00:00-03:00"));
-        save(in1(), obtainToken()).andExpect(status().isCreated());
-        // La emisión es de la etapa 6: se simula con la póliza insertada por SQL.
-        jdbcTemplate.update("""
-                INSERT INTO policies (number, quote_id, status, start_date, end_date, issued_at, issue_date)
-                SELECT 'POL-2026-000001', id, 'ACTIVE', DATE '2026-11-05', DATE '2027-11-05',
-                       TIMESTAMPTZ '2026-11-05 10:00:00-03', DATE '2026-11-05'
-                FROM quotes WHERE number = 'COT-2026-000001'
-                """);
-        jdbcTemplate.update("UPDATE quotes SET status = 'EMITTED' WHERE number = 'COT-2026-000001'");
-
-        clock.reset();
-        String freshToken = obtainToken();
-        getDetail("COT-2026-000001", freshToken)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("EMITTED"))
-                .andExpect(jsonPath("$.policyNumber").value("POL-2026-000001"));
-        list(freshToken)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].status").value("EMITTED"));
-        assertThat(statusInDatabase("COT-2026-000001")).isEqualTo("EMITTED");
-    }
 
     @Test
     @DisplayName("customer.age del detalle se calcula a hoy; factors.driverAge es la edad del snapshot")
@@ -665,6 +681,13 @@ class QuoteApiTest extends ApiTestBase {
     private ResultActions save(Map<String, Object> body, String bearerToken) throws Exception {
         return mockMvc.perform(post(QUOTES).contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body))
+                .header(HttpHeaders.AUTHORIZATION, bearer(bearerToken)));
+    }
+
+    /** Emitir póliza (02-api §7.1). */
+    private ResultActions emit(String number, String startDate, String bearerToken) throws Exception {
+        return mockMvc.perform(post(QUOTES + "/" + number + "/policy").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("startDate", startDate)))
                 .header(HttpHeaders.AUTHORIZATION, bearer(bearerToken)));
     }
 
